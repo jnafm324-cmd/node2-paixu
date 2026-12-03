@@ -13,14 +13,14 @@ test('medium preserves old games; saved snapshots do not reapply difficulty adju
 });
 test('all difficulties have distinct rising target curves, resources and actual joker probabilities', () => {
   const runs = DIFFICULTIES.map(d => E.newRun('BALANCE', undefined, d.id));
-  assert.deepEqual(runs.map(s => E.targetFor(s)), [210, 300, 345, 405]);
+  assert.deepEqual(runs.map(s => E.targetFor(s)), [231, 330, 379, 446]);
   assert.deepEqual(runs.map(s => [s.money, s.hands, s.discards]), [[8,5,5],[4,4,4],[4,4,3],[3,3,2]]);
   assert.deepEqual(runs[0].jokers, [{ id: 'joker' }]); assert.ok(runs.slice(1).every(s => !s.jokers.length));
   for (let ante = 1; ante <= 8; ante++) for (let blindIndex = 0; blindIndex < 3; blindIndex++) {
     const targets = runs.map(s => E.targetFor({ ...s, ante, blindIndex }));
     assert.ok(targets.every((n, i) => Number.isInteger(n) && n > 0 && (!i || n > targets[i-1])));
   }
-  const rareCounts = runs.map(s => { let n = 0; for (let i = 0; i < 5000; i++) if (E.shopItem('joker', s).id === 'banana') n++; return n; });
+  const rareCounts = runs.map(s => { let n = 0; for (let i = 0; i < 5000; i++) if (E.itemInfo(E.shopItem('joker', s), s).rarity === '稀有') n++; return n; });
   assert.ok(rareCounts.every((n, i) => n > 0 && (!i || n < rareCounts[i-1])), String(rareCounts));
   const a = E.newRun('REPEAT', undefined, 'hard'), b = E.newRun('REPEAT', undefined, 'hard'); E.startBlind(a); E.startBlind(b); E.createShop(a); E.createShop(b); assert.deepEqual(a, b);
 });

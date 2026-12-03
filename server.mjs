@@ -10,7 +10,7 @@ const port = Number(process.env.PORT || 5173), host = process.env.HOST || '127.0
 const proxies = trustedProxies(process.env.TRUST_PROXY_IPS);
 const db = openDatabase();
 setInterval(() => cleanup(db).catch(() => console.error('Database cleanup failed')), 3600000).unref();
-const publicFiles = new Set(['index.html', 'admin.html', 'style.css', 'frame.css', 'app.js', 'audio.js', 'engine.js', 'modes.js', 'six-seat.js', 'presentation.js', 'rules.js', 'selection.js', 'tutorial.js', 'admin.css', 'i18n.js', 'admin.js', 'usage-view.js', 'rankings.js', 'board-loader.js', 'branding.js', 'favicon.svg']);
+const publicFiles = new Set(['index.html', 'admin.html', 'style.css', 'frame.css', 'app.js', 'audio.js', 'engine.js', 'paixu2.js', 'modes.js', 'six-seat.js', 'presentation.js', 'rules.js', 'selection.js', 'tutorial.js', 'admin.css', 'i18n.js', 'admin.js', 'usage-view.js', 'rankings.js', 'board-loader.js', 'branding.js', 'favicon.svg']);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 const server = http.createServer(async (req, res) => {

@@ -12,10 +12,10 @@ test('tutorial validates a pair and teaches real scoring, order, and one-time sh
   const lesson=createTutorial(); assert.equal(advanceTutorial(lesson),false); selectTutorialCard(lesson,'FORGED'); assert.equal(lesson.state.selected.length,0);
   selectTutorialCard(lesson,'D9'); selectTutorialCard(lesson,'C7'); assert.equal(canAdvanceTutorial(lesson),false);
   selectTutorialCard(lesson,'D9'); selectTutorialCard(lesson,'C7'); selectTutorialCard(lesson,'S13'); selectTutorialCard(lesson,'H13');
-  assert.equal(canAdvanceTutorial(lesson),true); assert.equal(tutorialScore(lesson).total,60); advanceTutorial(lesson);
+  assert.equal(canAdvanceTutorial(lesson),true); assert.equal(tutorialScore(lesson).total,68); advanceTutorial(lesson);
   selectTutorialCard(lesson,'S13'); assert.equal(lesson.state.selected.length,2); advanceTutorial(lesson);
-  assert.equal(tutorialScore(lesson).total,540); swapTutorialJokers(lesson); assert.equal(tutorialScore(lesson).total,300); advanceTutorial(lesson);
-  assert.equal(canAdvanceTutorial(lesson),false); assert.equal(buyTutorialItem(lesson),true); assert.equal(lesson.state.money,5); assert.equal(tutorialScore(lesson).total,945); assert.equal(canAdvanceTutorial(lesson),true);
+  assert.equal(tutorialScore(lesson).total,612); swapTutorialJokers(lesson); assert.equal(tutorialScore(lesson).total,340); advanceTutorial(lesson);
+  assert.equal(canAdvanceTutorial(lesson),false); assert.equal(buyTutorialItem(lesson),true); assert.equal(lesson.state.money,5); assert.equal(tutorialScore(lesson).total,1344); assert.equal(canAdvanceTutorial(lesson),true);
   assert.equal(buyTutorialItem(lesson),false); assert.equal(lesson.state.money,5);
 });
 

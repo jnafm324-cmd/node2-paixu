@@ -6,10 +6,10 @@ import { DEFAULT_RULES } from '../rules.js';
 import { roundGuidance } from '../presentation.js';
 import { setLanguage, t } from '../i18n.js';
 
-const legacySixSeat = seed => { const s=E.newRun(seed,undefined,'medium','six-seat'); delete s.modeRules.jokerSet; delete s.modeRules.jokersOnly; delete s.modeRules.difficultyGrowth; s.modeRules.faceChance=.6; s.jokers=[{id:'scary'}]; return s; };
+const legacySixSeat = seed => { const s=E.newRun(seed,undefined,'medium','six-seat',{legacy:true}); delete s.modeRules.jokerSet; delete s.modeRules.jokersOnly; delete s.modeRules.difficultyGrowth; s.modeRules.faceChance=.6; s.jokers=[{id:'scary'}]; return s; };
 
 test('classic remains default and old saves keep the same deck, targets, shops and win condition', () => {
-  const fresh = E.newRun('LEGACY'), old = structuredClone(fresh);
+  const fresh = E.newRun('LEGACY', undefined, 'medium', 'classic', { legacy: true }), old = structuredClone(fresh);
   delete old.mode; delete old.modeRules;
   assert.equal(fresh.mode, 'classic'); assert.equal(modeRulesFor(old).antes, 8);
   E.startBlind(old); E.startBlind(fresh); assert.deepEqual(old.hand, fresh.hand);

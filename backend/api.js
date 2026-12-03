@@ -17,10 +17,21 @@ const all = async (db, sql, ...args) => (await db.prepare(sql).bind(...args).all
 const now = () => Date.now();
 async function currentConfig(db) {
   const current = await one(db, "SELECT value FROM paixu_meta WHERE key='current_config'");
-  if (current) { const c = await one(db, 'SELECT * FROM paixu_configs WHERE id=?', current.value); if (c) return { id: c.id, rules: JSON.parse(c.body) }; }
+  if (current) {
+    const c = await one(db, 'SELECT * FROM paixu_configs WHERE id=?', current.value);
+    if (c?.id.startsWith('paixu2-')) return { id: c.id, rules: JSON.parse(c.body) };
+    if (c) {
+      const id = 'paixu2-' + c.id;
+      await db.batch([
+        db.prepare('INSERT OR IGNORE INTO paixu_configs(id,body,created_at) VALUES(?,?,?)').bind(id, c.body, now()),
+        db.prepare("UPDATE paixu_meta SET value=? WHERE key='current_config' AND value=?").bind(id, c.id),
+      ]);
+      return currentConfig(db);
+    }
+  }
   await db.batch([
-    db.prepare('INSERT OR IGNORE INTO paixu_configs(id,body,created_at) VALUES(?,?,?)').bind('default-v1', JSON.stringify(DEFAULT_RULES), now()),
-    db.prepare("INSERT OR IGNORE INTO paixu_meta(key,value) VALUES('current_config',?)").bind('default-v1'),
+    db.prepare('INSERT OR IGNORE INTO paixu_configs(id,body,created_at) VALUES(?,?,?)').bind('paixu2-default-v1', JSON.stringify(DEFAULT_RULES), now()),
+    db.prepare("INSERT OR IGNORE INTO paixu_meta(key,value) VALUES('current_config',?)").bind('paixu2-default-v1'),
   ]);
   return currentConfig(db);
 }
@@ -203,7 +214,7 @@ export async function handleApi(request, env) {
       if (path === '/api/admin/config' && request.method === 'PUT') {
         const body = await jsonBody(request); let rules; try { rules = validateRules(body.rules); } catch (error) { throw new HttpError(400, error.message); }
         const current = await currentConfig(db); if (body.expectedVersion !== current.id) throw new HttpError(409, 'Configuration changed. Reload before saving.');
-        const id = 'rules-' + crypto.randomUUID();
+        const id = 'paixu2-rules-' + crypto.randomUUID();
         const results = await db.batch([
           db.prepare("INSERT INTO paixu_configs(id,body,created_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM paixu_meta WHERE key='current_config' AND value=?)").bind(id, JSON.stringify(rules), now(), current.id),
           db.prepare("UPDATE paixu_meta SET value=? WHERE key='current_config' AND value=?").bind(id, current.id),

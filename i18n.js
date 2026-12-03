@@ -188,7 +188,7 @@ const jokerEnglish = [
   ['Sock and Buskin', 'Retrigger each scoring face card once, repeating chips, enhancements and card-triggered joker effects'],
   ['Photograph', '×2 Mult when the first scoring face card triggers; retriggers apply it again'],
 ];
-JOKERS.forEach((j, i) => { const english = j.englishName ? [j.englishName,j.englishDesc] : jokerEnglish[i]; entries[j.name] = english[0]; entries[j.desc] = english[1]; });
+JOKERS.forEach((j, i) => { const english = j.englishName ? [j.englishName,j.englishDesc] : jokerEnglish[i]; if (english) { entries[j.name] = english[0]; entries[j.desc] = english[1]; } });
 const tarotEnglish = [['The Empress', 'Enhance 1–2 selected cards into +4 Mult cards'], ['The Hierophant', 'Enhance 1–2 selected cards into +30 Chip cards'], ['Strength', 'Increase 1–2 selected cards by one rank (Ace wraps to 2)'], ['The Hermit', 'Double your coins, gaining at most 20 coins']];
 TAROTS.forEach((t, i) => { entries[t.name] = tarotEnglish[i][0]; entries[t.desc] = tarotEnglish[i][1]; });
 const voucherEnglish = [['Grabber', '+1 hand per blind'], ['Wasteful', '+1 discard per blind'], ['Palette', 'Permanently increase hand size by 1']];

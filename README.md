@@ -1,6 +1,6 @@
 # 牌序 · PAIXU
 
-[English](README.en.md) · [MIT 许可证](LICENSE) · [安全说明](SECURITY.md)
+[English](README.en.md) · [MIT 许可证](LICENSE) · [安全说明](SECURITY.md) · [PAIXU 2.0 卡表与验证报告](PAIXU-2.0.md)
 
 使用原生 HTML、CSS、JavaScript 编写的扑克 Roguelike 游戏，可在浏览器游玩，支持 Cloudflare Workers 和 Docker 部署。卡牌插画使用自行绘制的 CSS / SVG，音乐和音效由程序合成，不包含从原游戏提取的图片、音频或程序文件。
 

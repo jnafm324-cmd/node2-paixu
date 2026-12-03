@@ -1,4 +1,4 @@
-import { bossFor, isFace, HANDS, playError, rankLabel, handBase, TAROTS, VOUCHERS } from './engine.js';
+import { bossFor, isFace, HANDS, playError, rankLabel, handBase, handInfo, CONSUMABLES, VOUCHERS } from './engine.js';
 
 export const DEFAULT_SCORE_DURATION = 3000;
 export function normalizeScoreDuration(value) {
@@ -53,13 +53,13 @@ export function formatDuration(milliseconds) {
   const seconds = Math.floor(milliseconds / 1000), minutes = Math.floor(seconds / 60), hours = Math.floor(minutes / 60);
   return hours ? `${hours}:${String(minutes % 60).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}` : `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
 }
-export const rarityKey = rarity => ({ '普通': 'common', '罕见': 'uncommon', '稀有': 'rare' }[rarity] || rarity);
+export const rarityKey = rarity => ({ '普通': 'common', '罕见': 'uncommon', '非凡': 'uncommon', '稀有': 'rare', '传说': 'legendary' }[rarity] || rarity);
 export function bonusSummary(state) {
   return {
-    planets: Object.entries(HANDS).filter(([id]) => state.levels[id] > 1).map(([id, h]) => ({ id, name: h.name, planet: h.planet, level: state.levels[id], chips: handBase(state, id).chips - h.chips, mult: handBase(state, id).mult - h.mult })),
+    planets: Object.entries(HANDS).filter(([id]) => state.levels[id] > 1).map(([id, h]) => ({ id, name: h.name, planet: handInfo(state, id).planet, level: state.levels[id], chips: handBase(state, id).chips - handBase(state, id, 1).chips, mult: handBase(state, id).mult - handBase(state, id, 1).mult })),
     vouchers: VOUCHERS.filter(v => state.vouchers.includes(v.id)),
     enhanced: state.deck.filter(card => card.enhancement),
-    used: TAROTS.filter(card => state.appliedEffects?.[card.id]?.count).map(card => ({ ...card, ...state.appliedEffects[card.id] })),
+    used: CONSUMABLES.filter(card => state.appliedEffects?.[card.id]?.count).map(card => ({ ...card, ...state.appliedEffects[card.id] })),
   };
 }
 

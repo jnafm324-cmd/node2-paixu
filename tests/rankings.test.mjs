@@ -23,10 +23,24 @@ function setup(t) {
 const oldPassword='synthetic-old-password';
 async function owner(db,c) {await db.prepare("INSERT OR IGNORE INTO paixu_meta(key,value) VALUES('admin_key_hash',?)").bind(await digest(oldPassword)).run();assert.equal((await c.request('/api/admin/login','POST',{key:oldPassword})).status,200);}
 async function seed(db,values={}) {
-  const row={run_id:crypto.randomUUID(),player_id:'fixture-v',display_name:'Fixture player',best_hand:100,total_score:200,rounds:2,ante:1,outcome:'lost',config_version:'default-v1',created_at:Date.now(),duration_ms:1000,ip:'192.0.2.1',browser:'Test UA',difficulty:'medium',mode:'classic',ranking_epoch:1,hidden:0,...values};
+  const row={run_id:crypto.randomUUID(),player_id:'fixture-v',display_name:'Fixture player',best_hand:100,total_score:200,rounds:2,ante:1,outcome:'lost',config_version:'paixu2-default-v1',created_at:Date.now(),duration_ms:1000,ip:'192.0.2.1',browser:'Test UA',difficulty:'medium',mode:'classic',ranking_epoch:1,hidden:0,...values};
   await db.prepare(`INSERT INTO paixu_scores(${Object.keys(row).join(',')}) VALUES(${Object.keys(row).map(()=>'?').join(',')})`).bind(...Object.values(row)).run();return row;
 }
 async function count(db) {return (await db.prepare('SELECT COUNT(*) AS n FROM paixu_scores').first()).n;}
+
+test('PAIXU 2.0 keeps the old rule settings and exposes past scores under their old version', async t => {
+  const { db, client } = setup(t);
+  const c = client();
+  await db.prepare('UPDATE paixu_site_settings SET ranking_enabled=1').run();
+  await db.prepare("INSERT INTO paixu_configs VALUES('old-custom',?,1)").bind(JSON.stringify({ hands: 5 })).run();
+  await db.prepare("INSERT INTO paixu_meta VALUES('current_config','old-custom')").run();
+  const oldScore = await seed(db, { config_version: 'old-custom' });
+  const current = (await c.request('/api/config')).data;
+  assert.equal(current.id, 'paixu2-old-custom');
+  assert.equal(current.rules.hands, 5);
+  assert.deepEqual((await c.request('/api/leaderboard')).data.entries, []);
+  assert.equal((await c.request('/api/leaderboard?version=old-custom')).data.entries[0].runId, oldScore.run_id);
+});
 
 test('leaderboard metrics are explicitly allowlisted',()=>{
   assert.equal(rankingFor().id,'best');assert.deepEqual(RANKINGS.map(r=>r.id),['best','total','rounds']);

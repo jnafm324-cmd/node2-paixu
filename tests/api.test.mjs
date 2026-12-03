@@ -117,8 +117,8 @@ test('default player names are generated, stable, editable, and contain no avata
 test('bounded rules change actual gameplay, rarity weights and shop prices', () => {
   assert.throws(() => validateRules({ rareWeight: NaN })); assert.throws(() => validateRules({ hands: 1.5 })); assert.throws(() => validateRules({ commonWeight: 0, uncommonWeight: 0, rareWeight: 0 }));
   const s = E.newRun('CUSTOM', { ...DEFAULT_RULES, hands: 2, discards: 1, handSize: 6, startingMoney: 10, targetScale: .5, skipReward: 8, commonWeight: 0, uncommonWeight: 0, rareWeight: 100, priceScale: 2 });
-  assert.equal(s.money, 10); assert.equal(E.targetFor(s), 150); E.startBlind(s); assert.equal(s.hands, 2); assert.equal(s.discards, 1); assert.equal(s.hand.length, 6);
-  for (let i = 0; i < 20; i++) assert.equal(E.shopItem('joker', s).id, 'banana');
+  assert.equal(s.money, 10); assert.equal(E.targetFor(s), 165); E.startBlind(s); assert.equal(s.hands, 2); assert.equal(s.discards, 1); assert.equal(s.hand.length, 6);
+  for (let i = 0; i < 20; i++) assert.equal(E.itemInfo(E.shopItem('joker', s), s).rarity, '稀有');
   assert.equal(E.itemInfo({ type: 'joker', id: 'joker' }, s).price, 4);
   assert.equal(E.jokerSellPrice(s, 'joker'), 2);
   const cheap = E.newRun('CHEAP', { ...DEFAULT_RULES, priceScale: .25 }); cheap.jokers = [{ id: 'banana' }]; const before = cheap.money;
@@ -150,7 +150,7 @@ test('ranked difficulty is validated, snapshotted by the server, and cannot be c
   const s = setup(t), c = s.client(); await profile(c);
   for (const difficulty of ['unknown', null, '', {}, 1]) assert.equal((await c.request('/api/runs', 'POST', { difficulty })).status, 400);
   const created = (await c.request('/api/runs', 'POST', { difficulty: 'easy', rules: { targetScale: .1 }, difficultyRules: { targetGrowth: 0 } })).data.run;
-  assert.equal(created.state.difficulty, 'easy'); assert.equal(E.targetFor(created.state), 210); assert.equal(created.state.money, 8); assert.deepEqual(created.state.jokers, [{ id: 'joker' }]);
+  assert.equal(created.state.difficulty, 'easy'); assert.equal(E.targetFor(created.state), 231); assert.equal(created.state.money, 8); assert.deepEqual(created.state.jokers, [{ id: 'joker' }]);
   const start = (await c.request(`/api/runs/${created.id}/actions`, 'POST', { revision: 0, action: 'start', difficulty: 'nightmare' })).data.run;
   assert.equal(start.state.difficulty, 'easy'); assert.equal(start.state.hands, 5);
   const restored = (await c.request(`/api/runs/${created.id}`)).data.run;

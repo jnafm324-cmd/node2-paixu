@@ -523,6 +523,20 @@ body{font-size:14px}
 .rarity.rarity-common{color:#c1e0ff;background:#4582ba24;border-color:#78a8db80}
 .rarity.rarity-uncommon{color:#b4efb7;background:#4aa35c24;border-color:#83c88c80}
 .rarity.rarity-rare{color:#ffc2b5;background:#d76a5a24;border-color:#ed948380}
+.rarity.rarity-legendary{color:#ffe0a3;background:#a9773533;border-color:#d9b670}
+.rarity-card-legendary{outline:1px solid #d9b670;outline-offset:-2px}
+.planet-focus{display:grid;gap:6px;font-size:11px;color:#ddd4ab}
+.planet-focus select{max-width:100%;padding:7px;color:#e4dcb9;background:#203a33;border:1px solid #a79b686e;border-radius:5px}
+.expansion-shop-extras .booster-offer{min-height:56px}
+.buy-button del{font-size:.75em;opacity:.65}
+.playing-card.steel .enhancement,.playing-card.mirror .enhancement{background:#35475a;color:#edf6fc}
+.playing-card.echo .enhancement,.playing-card.prism .enhancement{background:#563f73;color:#f4ebff}
+.playing-card.vault .enhancement,.playing-card.lucky .enhancement,.playing-card.flare .enhancement{background:#765213;color:#fff4cc}
+@media(max-width:900px){
+  .expansion-shop-extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .expansion-shop-extras .booster-offer{width:100%}
+  .expansion-shop-extras .voucher-offer,.expansion-shop-extras .planet-focus{grid-column:1/-1}
+}
 .rarity.rarity-planet{color:#f5dc9b;background:#bc9b4924;border-color:#cfb26b80}
 .rarity.rarity-tarot{color:#e6c9ff;background:#a37ac624;border-color:#c69ce080}
 #app .rarity-card-uncommon{border-color:#83c88c}

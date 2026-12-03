@@ -97,8 +97,8 @@ test('score snapshots preserve card triggers and the order of additive/multiplic
   state.jokers = [{ id: 'lusty' }, { id: 'joker' }, { id: 'banana' }];
   const result = E.scoreHand(state, kings);
   const steps = scoreSteps(result);
-  assert.deepEqual(steps.map(({ chips, mult }) => [chips, mult]), [[10, 2], [20, 2], [30, 2], [30, 5], [30, 9], [30, 27]]);
-  assert.equal(result.total, 810);
+  assert.deepEqual(steps.map(({ chips, mult }) => [chips, mult]), [[14, 2], [24, 2], [34, 2], [34, 5], [34, 9], [34, 27]]);
+  assert.equal(result.total, 918);
   assert.equal(steps[2].cardId, '13H');
   assert.equal(steps[3].kind, 'joker'); assert.equal(steps[3].jokerIndex, 0);
   assert.equal(steps.at(-1).jokerIndex, 2);
@@ -132,7 +132,7 @@ test('bonus summary derives active upgrades and separates consumed effects from 
   const card = state.deck[0]; card.enhancement = 'mult';
   state.appliedEffects = {hermit: {count: 2, money: 28, cardIds: []}, hierophant: {count: 1, money: 0, cardIds: [card.id]}};
   const bonus = bonusSummary(state);
-  assert.equal(bonus.planets[0].level, 3); assert.equal(bonus.planets[0].chips, 30);
+  assert.equal(bonus.planets[0].level, 3); assert.equal(bonus.planets[0].chips, 44);
   assert.equal(bonus.vouchers[0].id, 'hand'); assert.equal(bonus.enhanced[0].enhancement, 'mult');
   assert.equal(bonus.used.find(c => c.id === 'hermit').money, 28);
   const labels = ['声音设置', '加成清单', '当前牌面增强', '已使用的效果牌', '用时从开局计算至提交或结束，包含等待时间。', '默认曲目：夜色牌桌。音乐与音效可分别关闭；离开页面时暂停播放。'];

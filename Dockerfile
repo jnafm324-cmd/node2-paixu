@@ -7,7 +7,7 @@ FROM node:24-alpine
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=5173 DB_PATH=/data/paixu.sqlite
 WORKDIR /app
 COPY --from=build --chown=node:node /app/dist ./dist
-COPY --chown=node:node server.mjs engine.js modes.js six-seat.js rules.js rankings.js package.json ./
+COPY --chown=node:node server.mjs engine.js paixu2.js modes.js six-seat.js rules.js rankings.js package.json LICENSE NOTICE.md ./
 COPY --chown=node:node backend ./backend
 COPY --chown=node:node migrations ./migrations
 COPY --chown=node:node scripts/admin.mjs scripts/upgrade-local.mjs ./scripts/

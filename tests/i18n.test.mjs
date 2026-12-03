@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { t, setLanguage } from '../i18n.js';
 import { JOKERS, TAROTS, VOUCHERS, BOSSES, HANDS } from '../engine.js';
-test('all game metadata has English translations and Chinese can be restored', () => {
+test('legacy metadata remains bilingual and expansion cards have Simplified Chinese text', () => {
   setLanguage('en');
-  for (const item of [...JOKERS, ...TAROTS, ...VOUCHERS, ...BOSSES, ...Object.values(HANDS)]) for (const key of ['name', 'desc', 'description', 'planet']) if (item[key]) assert.doesNotMatch(t(item[key]), /[\u3400-\u9fff]/, item[key]);
+  for (const item of [...JOKERS.filter(j => !j.phase), ...TAROTS, ...VOUCHERS, ...BOSSES, ...Object.values(HANDS)]) for (const key of ['name', 'desc', 'description', 'planet']) if (item[key]) assert.doesNotMatch(t(item[key]), /[\u3400-\u9fff]/, item[key]);
   assert.equal(t('已选择 3 / 5 张'), '3 / 5 selected');
   assert.equal(t('查看牌组，牌库剩余 44 张'), 'View deck, 44 cards remaining');
   assert.equal(t('每 $5 获得 $1，最多 $5'), '1 coin per 5 held, capped at 5 coins');
   assert.doesNotMatch(t('绿色小丑：' + JOKERS.find(j => j.id === 'green').desc + '。点击管理'), /[\u3400-\u9fff]/);
   setLanguage('zh'); assert.equal(t('小盲注'), '小盲注');
+  for (const card of JOKERS.filter(j => j.phase)) { assert.equal(t(card.name), card.name); assert.equal(t(card.desc), card.desc); }
 });
 
 test('tutorial and administration controls translate in both directions', () => {

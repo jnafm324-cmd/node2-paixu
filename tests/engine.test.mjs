@@ -24,29 +24,29 @@ test('ace can be low or high, cannot wrap, and a flush needs five cards', () => 
 });
 test('a pair ignores kickers and face-card values cap at ten', () => {
   const s = playing(); const hand = loadHand(s, '13S 13H 9C 6D 2S');
-  assert.equal(E.scoreHand(s, hand).total, 60);
+  assert.equal(E.scoreHand(s, hand).total, 68);
   assert.equal(E.cardChips({ rank: 14 }), 11);
   assert.equal(E.cardChips({ rank: 12 }), 10);
 });
 test('planet levels increase base chips and mult cumulatively', () => {
   const s = playing(); s.levels.pair = 3;
-  assert.deepEqual(E.handBase(s, 'pair'), { chips: 40, mult: 4 });
-  assert.equal(E.scoreHand(s, cards('13S 13H')).total, 240);
+  assert.deepEqual(E.handBase(s, 'pair'), { chips: 58, mult: 6 });
+  assert.equal(E.scoreHand(s, cards('13S 13H')).total, 468);
 });
 test('joker multiplication respects left-to-right order', () => {
   const s = playing(); s.jokers = [{ id: 'joker' }, { id: 'banana' }];
-  assert.equal(E.scoreHand(s, cards('13S 13H')).total, 540);
+  assert.equal(E.scoreHand(s, cards('13S 13H')).total, 612);
   s.jokers.reverse();
-  assert.equal(E.scoreHand(s, cards('13S 13H')).total, 300);
+  assert.equal(E.scoreHand(s, cards('13S 13H')).total, 340);
 });
 test('card-triggered multipliers occur before the main joker row', () => {
   const s = playing(); s.jokers = [{ id: 'banana' }, { id: 'lusty' }];
-  assert.equal(E.scoreHand(s, cards('13S 13H')).total, 450);
+  assert.equal(E.scoreHand(s, cards('13S 13H')).total, 510);
 });
 test('boss-debuffed cards still form hands but contribute no chips or card effects', () => {
   const s = playing(); s.blindIndex = 2; s.ante = 1; s.jokers = [{ id: 'glutton' }];
   const result = E.scoreHand(s, cards('13C 13H'));
-  assert.equal(result.id, 'pair'); assert.equal(result.chips, 20); assert.equal(result.mult, 2);
+  assert.equal(result.id, 'pair'); assert.equal(result.chips, 24); assert.equal(result.mult, 2);
 });
 test('boss requirements reject a play without spending a hand', () => {
   const s = playing(); s.blindIndex = 2; s.ante = 5; loadHand(s, '13S 13H');
@@ -110,8 +110,8 @@ test('green joker preview and actual play agree, discards lower its accumulated 
 });
 test('blind progression, skip rewards, ante targets, and the final victory', () => {
   const s = E.newRun('PROGRESSION'); assert.ok(E.skipBlind(s)); assert.equal(s.money, 9); assert.equal(s.blindIndex, 1); assert.ok(E.skipBlind(s)); assert.equal(s.blindIndex, 2); assert.equal(E.skipBlind(s), false);
-  s.phase = 'shop'; s.hands = 1; s.discards = 0; E.createShop(s); E.nextBlind(s); assert.equal(s.ante, 2); assert.equal(s.blindIndex, 0); assert.equal(E.targetFor(s), 800); assert.equal(s.hands, 4); assert.equal(s.discards, 4);
-  s.ante = 8; s.blindIndex = 2; s.phase = 'roundWon'; assert.equal(E.targetFor(s), 100000); E.cashOut(s); assert.equal(s.phase, 'victory');
+  s.phase = 'shop'; s.hands = 1; s.discards = 0; E.createShop(s); E.nextBlind(s); assert.equal(s.ante, 2); assert.equal(s.blindIndex, 0); assert.equal(E.targetFor(s), 850); assert.equal(s.hands, 4); assert.equal(s.discards, 4);
+  s.ante = 8; s.blindIndex = 2; s.phase = 'roundWon'; assert.equal(E.targetFor(s), 152000); E.cashOut(s); assert.equal(s.phase, 'victory');
 });
 test('new blind resets deck and one-round counters but retains upgrades and jokers', () => {
   const s = playing(); s.levels.flush = 3; s.jokers = [{ id: 'joker', value: 0 }]; s.vouchers = ['hand', 'discard', 'size']; s.roundPlayed = ['pair'];
