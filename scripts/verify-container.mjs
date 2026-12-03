@@ -91,14 +91,17 @@ async function verifyBrowser() {
   const profile = await mkdtemp(join(tmpdir(), 'paixu-chrome-'));
   const chrome = spawn(process.env.CHROME_BIN || 'google-chrome', [
     '--headless', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0',
+    // GitHub-hosted Ubuntu blocks Chromium's unprivileged sandbox for this browser session.
+    ...(process.env.GITHUB_ACTIONS === 'true' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     '--user-data-dir=' + profile, 'about:blank',
-  ], { stdio: 'ignore' });
+  ], { stdio: ['ignore', 'ignore', 'inherit'] });
   const closed = new Promise(resolve => chrome.on('close', resolve));
   let launchError, socket;
   chrome.on('error', error => { launchError = error; });
   try {
     const port = await eventually(async () => {
       if (launchError) throw launchError;
+      if (chrome.exitCode !== null || chrome.signalCode) throw new Error('Chrome exited before opening its debugging port');
       return readFile(join(profile, 'DevToolsActivePort'), 'utf8').then(text => text.split('\n')[0], () => null);
     }, 'Chrome debugging port did not start');
     const [tab] = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
