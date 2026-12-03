@@ -23,5 +23,6 @@
       "ADMIN_SETUP_KEY": { "description": "First installation only: use a password manager to generate a random 32–256-character key without whitespace. Save it securely, then open /admin to create your administrator password. This key cannot change an existing administrator password and may be deleted after setup." }
     }
   },
-  "devDependencies": { "wrangler": "4.151.3" }
+  "devDependencies": { "wrangler": "4.170.0" },
+  "overrides": { "miniflare": { "ws": "8.23.0" } }
 }

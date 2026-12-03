@@ -56,7 +56,8 @@ async function verifyRanked() {
   async function api(path, body, status = 200) {
     const response = await fetch(origin + path, {
       ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}),
-      headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
+      // Each assertion opens a fresh connection, including after the container is replaced.
+      headers: { connection: 'close', 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
     });
     const newCookie = response.headers.get('set-cookie');
     if (newCookie) cookie = newCookie.split(';', 1)[0];
